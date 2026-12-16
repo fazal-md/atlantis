@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0c3446">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ATLANTILS">
+<meta name="apple-mobile-web-app-title" content="ATLANTIS">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -71,7 +71,7 @@ dialog form{padding:0 16px 16px}
 </head>
 <body>
 <main>
-<header><h1>ATLANTILS</h1><p>A world between the pages.</p></header>
+<header><h1>ATLANTIS</h1><p>A world between the pages.</p></header>
 <nav class="top"><button data-tab="home">Home</button><button data-tab="library">Library</button><button data-tab="shortlist">Shortlist</button><button id="add">Add a book</button></nav>
 <section id="home"><div id="desk"></div><div class="stats" id="stats"></div><p><label>Books I want to finish this year<input id="goal" type="number" min="0"></label><progress id="gp" aria-label="Yearly goal"></progress><span id="gt"></span></p><div class="cols" id="charts"></div></section>
 <section id="library"><div class="tools" style="margin-top:10px"><input id="q" type="search" placeholder="Search title, author, theme" aria-label="Search"><select id="by" aria-label="Arrange shelves by"><option value="genre">By genre</option><option value="theme">By theme</option><option value="year">By year read</option><option value="language">By language</option><option value="status">By status</option></select></div><div class="chips" id="chips"></div><div class="case" id="shelves"></div></section>
@@ -113,13 +113,13 @@ The Hunger Games|Suzanne Collins|4|Dystopia|Freedom and survival|English|2026
 The Ballad of Songbirds and Snakes|Suzanne Collins|4|Dystopia|Good and evil|English|2026
 Crime and Punishment|Fyodor Dostoevsky||Classic|Guilt and redemption|English|`.split('\n').map((l,i)=>{const[title,author,rating,genre,theme,language,year]=l.split('|');return{id:'s'+i,title,author,rating:+rating||0,genre,theme,language,year,status:i==26?'Reading':i==22?'Shortlisted':'Finished',page:0,pages:0,notes:''}});
 let saved={},db=null,path,dl=null,ai=null;
-try{saved=JSON.parse(localStorage.atlantils||'{}')}catch(e){}
+try{saved=JSON.parse(localStorage.atlantis||'{}')}catch(e){}
 const books=()=>Object.values({...Object.fromEntries(SEED.map(b=>[b.id,b])),...saved}).filter(b=>!b.deleted).map(b=>b.status=='To read'?{...b,status:'Shortlisted'}:b);
 let pick='';
 const say=t=>$('#msg').textContent=t;
 async function save(b){
  saved[b.id]=b;render();
- try{localStorage.atlantils=JSON.stringify(saved)}catch(e){}
+ try{localStorage.atlantis=JSON.stringify(saved)}catch(e){}
  if(db)try{await db.doc(path+'/'+b.id).set(b)}catch(e){say('Could not sync this change. Save a backup to keep it.')}
 }
 const color=s=>['#12486b','#0f6674','#1d3f72','#2a7a78','#3b4a86','#155a8a','#0c5a55','#4a5f7a'][[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%8];
@@ -155,7 +155,7 @@ async function template(){
  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Books');
  ws.addRow(HEAD);ws.addRow(['Example: The Hobbit','J. R. R. Tolkien','Fantasy','Adventure','English','Shortlisted','','',310,'Rows starting with Example are skipped']);
  ws.getRow(1).font={bold:true};ws.columns.forEach(c=>c.width=18);
- const data=new Blob([await wb.xlsx.writeBuffer()]),filename='atlantils-template.xlsx';
+ const data=new Blob([await wb.xlsx.writeBuffer()]),filename='atlantis-template.xlsx';
  if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}
 }
 async function upload(file){
@@ -205,10 +205,10 @@ $('#tpl').onclick=()=>template().catch(()=>say('The template was not saved.'));
 $('#up').onclick=()=>$('#xfile').click();
 $('#xfile').onchange=async e=>{say('Reading your file…');try{await upload(e.target.files[0])}catch(x){say('Could not read that file. Use the .xlsx template.')}e.target.value=''};
 $('#q').oninput=$('#by').onchange=render;
-$('#exp').onclick=async()=>{const data=JSON.stringify(books(),null,1),filename='atlantils-backup.json';
+$('#exp').onclick=async()=>{const data=JSON.stringify(books(),null,1),filename='atlantis-backup.json';
  try{if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click()}}catch(e){say('Backup was not saved.')}};
 $('#imp').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{try{for(const b of JSON.parse(await e.target.files[0].text()))if(/^\w+$/.test(b.id)&&b.title)await save(b);say('Backup restored.')}catch(x){say('That file is not an ATLANTILS backup.')}};
+$('#file').onchange=async e=>{try{for(const b of JSON.parse(await e.target.files[0].text()))if(/^\w+$/.test(b.id)&&b.title)await save(b);say('Backup restored.')}catch(x){say('That file is not an atlantis backup.')}};
 render();tab();
 (async()=>{const c=window.claude;if(!c)return;
  c.use('downloads').then(x=>dl=x);c.use('sample').then(x=>ai=x);

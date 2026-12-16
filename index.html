@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ATLANTILS</title>
+<meta name="theme-color" content="#0c3446">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ATLANTILS">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+
+<meta name="claude:search" content="A personal library dashboard with wooden bookshelves. Add books, sort spines by genre, theme, year or language, track the book you are reading, and keep ratings and notes. Also a reading tracker.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=EB+Garamond&display=swap" rel="stylesheet">
+<style>
+:root{--wall:#dcecf0;--ink:#0e2a3b;--card:#f1f9fa;--line:#7fb0bd;--gold:#0b6478;--wood:#1f6f82;--back:#0c3446}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--wall:#061a2b;--ink:#dff3f2;--card:#0d2b40;--line:#2b6072;--gold:#6fd3d0;--wood:#1b5668;--back:#03111d}}
+:root[data-theme=dark]{color-scheme:dark;--wall:#061a2b;--ink:#dff3f2;--card:#0d2b40;--line:#2b6072;--gold:#6fd3d0;--wood:#1b5668;--back:#03111d}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.45 'EB Garamond',Georgia,serif}
+main{max-width:980px;margin:auto;padding:20px 16px 60px}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;margin:0}
+h1{font-size:2.6rem;letter-spacing:.06em;color:var(--gold);text-align:center}
+header p{text-align:center;margin:0 0 18px}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 10px;max-width:100%}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.desk{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gold);padding:16px;display:flex;gap:16px;margin-bottom:12px}
+.cover{width:96px;flex:none;aspect-ratio:2/3;padding:8px;display:grid;place-items:center;text-align:center;color:#f3ead0;border-radius:2px 6px 6px 2px;box-shadow:inset 6px 0 #0004;font-size:.95rem;position:relative}
+.cover:after{content:"";position:absolute;right:14px;top:0;width:10px;height:62%;background:#d4af5f;clip-path:polygon(0 0,100% 0,100% 100%,50% 90%,0 100%)}
+progress{width:100%;accent-color:var(--gold)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 24px;margin:14px 0}
+.stats b{font-size:1.6rem;color:var(--gold)}
+details{margin-bottom:14px}
+.bar{display:grid;grid-template-columns:140px 1fr 24px;gap:8px;align-items:center}
+.bar i{height:10px;background:var(--gold)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools input{flex:1;min-width:150px}
+h2{margin:22px 0 4px;font-size:1.5rem}
+.shelf{display:flex;align-items:flex-end;column-gap:3px;overflow-x:auto;padding:0 10px;background:repeating-linear-gradient(var(--back) 0 182px,var(--wood) 182px 196px);border:8px solid var(--wood);border-width:0 8px;min-height:196px;grid-auto-rows:196px}
+.slot{flex:none;height:196px;display:flex;align-items:flex-end;padding-bottom:14px}
+.spine{writing-mode:vertical-rl;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;color:#f3ead0;border:0;border-radius:3px 3px 0 0;padding:14px 4px;font-size:15px;line-height:1.15;box-shadow:inset 3px 0 #ffffff22,inset -4px 0 #0005;border-top:6px double #d4af5f;transition:transform .15s}
+.spine:hover{transform:translateY(-8px)}
+.spine.now{outline:2px solid #e8c56a}
+dialog{width:min(440px,94vw);max-height:90vh;background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:6px}
+dialog::backdrop{background:#000a}
+label{display:block;margin:8px 0}
+label>*{display:block;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--wall);border-bottom:2px solid var(--line);padding:8px 0;display:flex;gap:6px;flex-wrap:wrap}
+.top button[aria-current=page]{background:var(--gold);color:var(--card)}
+.top #add{margin-left:auto}
+[hidden]{display:none!important}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--wall);z-index:10}
+.case{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:4px 16px}
+.case section{min-width:0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0}
+.chips button{flex:none}
+.chips [aria-pressed=true]{border-color:var(--gold);border-width:2px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 24px}
+ul{padding-left:18px;margin:6px 0}
+.link{border:0;background:none;padding:2px 0;text-align:left;text-decoration:underline}
+dialog{padding:0}
+dialog form{padding:0 16px 16px}
+.dh{position:sticky;top:0;background:var(--card);display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.dh h2{flex:1;margin:0;font-size:1.25rem}
+</style>
+</head>
+<body>
+<main>
+<header><h1>ATLANTILS</h1><p>A world between the pages.</p></header>
+<nav class="top"><button data-tab="home">Home</button><button data-tab="library">Library</button><button data-tab="shortlist">Shortlist</button><button id="add">Add a book</button></nav>
+<section id="home"><div id="desk"></div><div class="stats" id="stats"></div><p><label>Books I want to finish this year<input id="goal" type="number" min="0"></label><progress id="gp" aria-label="Yearly goal"></progress><span id="gt"></span></p><div class="cols" id="charts"></div></section>
+<section id="library"><div class="tools" style="margin-top:10px"><input id="q" type="search" placeholder="Search title, author, theme" aria-label="Search"><select id="by" aria-label="Arrange shelves by"><option value="genre">By genre</option><option value="theme">By theme</option><option value="year">By year read</option><option value="language">By language</option><option value="status">By status</option></select></div><div class="chips" id="chips"></div><div class="case" id="shelves"></div></section>
+<section id="shortlist"><h2>Shortlisted to read</h2><div class="case" id="short"></div></section>
+<h2>Excel and backup</h2>
+<div class="row"><button id="tpl">Download Excel template</button><button id="up">Upload Excel file</button><button id="exp">Save backup</button><button id="imp">Restore backup</button><input type="file" id="xfile" accept=".xlsx" hidden><input type="file" id="file" accept=".json" hidden></div>
+<p id="msg" role="status"></p>
+</main>
+<dialog id="dlg"></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const SEED=`The Alchemist|Paulo Coelho|3.5|Fiction|Purpose and destiny|English|2023
+How to Win Friends and Influence People|Dale Carnegie|3.5|Self-help|Relationships|English|2021
+Ikigai|Héctor García and Francesc Miralles|3.5|Self-help|Purpose and destiny|English|2020
+Atomic Habits|James Clear|4|Self-help|Habits and focus|English|2023
+The Subtle Art of Not Giving a F*ck|Mark Manson|4|Self-help|Mindset|English|2023
+The Richest Man in Babylon|George S. Clason|3|Finance|Money|English|2023
+The Almanack of Naval Ravikant|Eric Jorgenson|1.5|Finance|Money|English|2023
+Khasakkinte Itihasam|O. V. Vijayan|3|Fiction|Life and identity|Malayalam|2021
+Dracula|Bram Stoker|3|Gothic and horror|Good and evil|Malayalam|2024
+Mullappoo Niramulla Pakalukal|Benyamin|3.5|Fiction|Freedom and survival|Malayalam|2023
+Aadujeevitham|Benyamin|3.5|Fiction|Freedom and survival|Malayalam|2019
+Letters from a Father to His Daughter|Jawaharlal Nehru|3.5|History and letters|Family|English|2024
+The Power of Your Subconscious Mind|Joseph Murphy|2.5|Self-help|Mindset|English|2018
+Kunju Karyangalude Odeythampuran|Arundhati Roy|3|Fiction|Family|Malayalam|2024
+Rich Dad Poor Dad|Robert Kiyosaki|3.5|Finance|Money|English|2021
+The Power of Now|Eckhart Tolle|2|Self-help|Mindset|English|2024
+The Psychology of Money|Morgan Housel|4|Finance|Money|English|2024
+Make Time|Jake Knapp and John Zeratsky|3|Self-help|Habits and focus|English|
+We Have No Idea|Jorge Cham and Daniel Whiteson|3.5|Science|Nature and universe|English|2024
+An Immense World|Ed Yong|4|Science|Nature and universe|English|2025
+The Overthinking Cure|Nick Trenton|3.5|Self-help|Mindset|English|2024
+The Kite Runner|Khaled Hosseini|3.5|Fiction|Guilt and redemption|English|2025
+Thinking, Fast and Slow|Daniel Kahneman||Psychology|Decisions|English|
+The House in the Cerulean Sea|T. J. Klune|4|Fantasy|Family|English|2025
+The Hunger Games|Suzanne Collins|4|Dystopia|Freedom and survival|English|2026
+The Ballad of Songbirds and Snakes|Suzanne Collins|4|Dystopia|Good and evil|English|2026
+Crime and Punishment|Fyodor Dostoevsky||Classic|Guilt and redemption|English|`.split('\n').map((l,i)=>{const[title,author,rating,genre,theme,language,year]=l.split('|');return{id:'s'+i,title,author,rating:+rating||0,genre,theme,language,year,status:i==26?'Reading':i==22?'Shortlisted':'Finished',page:0,pages:0,notes:''}});
+let saved={},db=null,path,dl=null,ai=null;
+try{saved=JSON.parse(localStorage.atlantils||'{}')}catch(e){}
+const books=()=>Object.values({...Object.fromEntries(SEED.map(b=>[b.id,b])),...saved}).filter(b=>!b.deleted).map(b=>b.status=='To read'?{...b,status:'Shortlisted'}:b);
+let pick='';
+const say=t=>$('#msg').textContent=t;
+async function save(b){
+ saved[b.id]=b;render();
+ try{localStorage.atlantils=JSON.stringify(saved)}catch(e){}
+ if(db)try{await db.doc(path+'/'+b.id).set(b)}catch(e){say('Could not sync this change. Save a backup to keep it.')}
+}
+const color=s=>['#12486b','#0f6674','#1d3f72','#2a7a78','#3b4a86','#155a8a','#0c5a55','#4a5f7a'][[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%8];
+const count=(a,k)=>a.reduce((o,b)=>(b[k]&&(o[b[k]]=(o[b[k]]||0)+1),o),{});
+function render(){
+ const all=books(),done=all.filter(b=>b.status=='Finished'),rated=all.filter(b=>b.rating);
+ const now=all.filter(b=>b.status=='Reading');
+ $('#desk').innerHTML=now.map(b=>{const p=b.pages?Math.min(100,Math.round(b.page/b.pages*100)):0;return`<section class="desk"><div class="cover" style="background:${color(b.title)}">${esc(b.title)}</div><div style="flex:1;min-width:0"><p style="margin:0">On your desk</p><h2 style="margin:0">${esc(b.title)}</h2><p style="margin:0 0 6px">${esc(b.author)}</p><progress max="100" value="${p}" aria-label="Progress"></progress><p style="margin:0 0 8px">${b.pages?`Page ${+b.page} of ${+b.pages}, ${p}%`:'Add your page numbers to track progress'}</p><button data-id="${esc(b.id)}">Update progress</button></div></section>`}).join('')||'<section class="desk">Your desk is empty. Open a book and set it to Reading.</section>';
+ const avg=rated.length?(rated.reduce((s,b)=>s+b.rating,0)/rated.length).toFixed(1):'0';
+ $('#stats').innerHTML=[[all.length,'books'],[done.length,'finished'],[avg,'average rating'],[done.filter(b=>b.year==new Date().getFullYear()).length,'finished this year']].map(([n,t])=>`<span><b>${n}</b> ${t}</span>`).join('');
+ $('#charts').innerHTML=[['Year read','year'],['Genre','genre'],['Language','language']].map(([t,k])=>{const c=count(done,k),m=Math.max(...Object.values(c),1);return`<div><h3>${t}</h3>`+Object.keys(c).sort().map(n=>`<div class="bar"><span>${esc(n)}</span><i style="width:${c[n]/m*100}%"></i><span>${c[n]}</span></div>`).join('')+'</div>'}).join('');
+  const q=$('#q').value.toLowerCase(),by=$('#by').value,g={};
+ all.filter(b=>[b.title,b.author,b.theme,b.genre].join(' ').toLowerCase().includes(q)).forEach(b=>(g[b[by]||'Undated']??=[]).push(b));
+ const keys=Object.keys(g).sort();if(!g[pick])pick='';
+ $('#chips').innerHTML=['',...keys].map(k=>`<button data-pick="${esc(k)}" aria-pressed="${k==pick}">${k?esc(k)+' '+g[k].length:'All shelves'}</button>`).join('');
+ $('#shelves').innerHTML=(pick?[pick]:keys).map(k=>shelf(`${k} (${g[k].length})`,g[k])).join('')||'<p>No books match. Try another search or add one.</p>';
+ const want=all.filter(b=>b.status=='Shortlisted');
+ $('#short').innerHTML=want.length?shelf(want.length+' waiting',want):'<p>Nothing shortlisted yet. Add a book and set its status to Shortlisted.</p>';
+ const list=a=>'<ul>'+a.map(b=>`<li><button class="link" data-id="${esc(b.id)}">${esc(b.title)}${b.rating?', '+b.rating+'/5':''}</button></li>`).join('')+'</ul>';
+ const years=Object.keys(count(done,'year')).sort().reverse();
+ $('#charts').innerHTML+='<div><h3>Year by year</h3>'+years.map(y=>{const a=done.filter(b=>b.year==y);return`<details><summary>${esc(y)}: ${a.length} books</summary>${list(a)}</details>`}).join('')+'</div>'
+ +'<div><h3>Highest rated</h3>'+list([...rated].sort((a,b)=>b.rating-a.rating).slice(0,5))+'</div><div><h3>Next on the shortlist</h3>'+(want.length?list(want.slice(0,5)):'<p>Empty for now.</p>')+'</div>';
+ const goal=saved.goal?.goal||0,n=done.filter(b=>b.year==new Date().getFullYear()).length;
+ if(document.activeElement!=$('#goal'))$('#goal').value=goal||'';
+ $('#gp').max=goal||1;$('#gp').value=Math.min(n,goal);$('#gt').textContent=goal?`${n} of ${goal} finished`:'Set a goal to track it';
+}
+const shelf=(t,a)=>`<section><h2>${esc(t)}</h2><div class="shelf">${a.map(b=>`<div class="slot"><button class="spine ${b.status=='Reading'?'now':''}" data-id="${esc(b.id)}" title="${esc(b.title)}" style="background:${color(b.genre||'')};height:${140+b.title.length%5*8}px;width:${34+b.title.length%4*4}px">${esc(b.title)}</button></div>`).join('')}</div></section>`;
+function tab(){const t=['library','shortlist'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ for(const n of['home','library','shortlist'])$('#'+n).hidden=n!=t;
+ document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-current',x.dataset.tab==t?'page':'false'))}
+const HEAD=['Title','Author','Genre','Theme','Language','Status','Rating','Year read','Pages','Notes'];
+async function template(){
+ const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Books');
+ ws.addRow(HEAD);ws.addRow(['Example: The Hobbit','J. R. R. Tolkien','Fantasy','Adventure','English','Shortlisted','','',310,'Rows starting with Example are skipped']);
+ ws.getRow(1).font={bold:true};ws.columns.forEach(c=>c.width=18);
+ const data=new Blob([await wb.xlsx.writeBuffer()]),filename='atlantils-template.xlsx';
+ if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}
+}
+async function upload(file){
+ const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());
+ const have=new Set(books().map(b=>b.title.trim().toLowerCase()));let added=0,skipped=0;
+ for(const ws of wb.worksheets){let col;const rows=[];
+  ws.eachRow(r=>{const v=[];r.eachCell({includeEmpty:true},(c,i)=>v[i]=String(c.text??'').trim());rows.push(v)});
+  for(const v of rows){
+   if(!col){const h=Array.from(v,x=>(x||'').toLowerCase());const i=h.findIndex(x=>x=='title'||x=='book');if(i>=0)col=Object.fromEntries(h.map((x,j)=>[x,j]));continue}
+   const get=k=>v[col[k]]||'',title=get('title')||get('book');
+   if(!title||/^example/i.test(title))continue;
+   if(have.has(title.toLowerCase())){skipped++;continue}
+   have.add(title.toLowerCase());
+   const year=get('year read').replace(/\D/g,'').slice(0,4);
+   const st=['Shortlisted','Reading','Finished','Set aside'].find(x=>x.toLowerCase()==get('status').toLowerCase())||(year?'Finished':'Shortlisted');
+   await save({id:'x'+Date.now()+'_'+added,title,author:get('author'),genre:get('genre')||'Unsorted',theme:get('theme')||'Unsorted',language:get('language')||'English',status:st,rating:Math.min(5,+get('rating')||0),year,page:0,pages:+get('pages')||0,notes:get('notes')});added++;
+  }
+ }
+ say(`${added} books added, ${skipped} already in your library.`);
+}
+const GENRES=['Fiction','Classic','Fantasy','Dystopia','Gothic and horror','Mystery','Romance','Self-help','Finance','Psychology','Science','History and letters','Biography','Poetry'];
+function open(b){
+ const isNew=!b;b=b||{id:'b'+Date.now(),title:'',author:'',rating:0,genre:'',theme:'',language:'English',year:'',status:'Shortlisted',page:0,pages:0,notes:''};
+ const f=(n,t,type='text',x='')=>`<label>${t}<input name="${n}" type="${type}" value="${esc(b[n]||'')}" ${x}></label>`;
+ $('#dlg').innerHTML=`<form method="dialog"><div class="dh"><h2>${isNew?'Add a book':esc(b.title)}</h2><button value="save">Save</button><button type="button" id="x">Close</button></div>${f('title','Title','text','required')}${f('author','Author')}
+ ${ai?'<button type="button" id="cls">Suggest genre and theme</button>':''}
+ ${f('genre','Genre','text','list="gl"')}<datalist id="gl">${GENRES.map(x=>`<option>${x}</option>`).join('')}</datalist>${f('theme','Theme')}${f('language','Language')}
+ <label>Status<select name="status">${['Shortlisted','Reading','Finished','Set aside'].map(s=>`<option ${s==b.status?'selected':''}>${s}</option>`).join('')}</select></label>
+ ${f('page','Current page','number','min="0"')}${f('pages','Total pages','number','min="0"')}${f('rating','Rating out of 5','number','min="0" max="5" step="0.5"')}${f('year','Year read','number')}
+ <label>Notes and favourite ideas<textarea name="notes" rows="4">${esc(b.notes)}</textarea></label>
+ <div class="row">${isNew?'':'<button type="button" id="del">Remove book</button>'}</div></form>`;
+ const F=$('#dlg form');
+ $('#x').onclick=()=>$('#dlg').close();
+ F.onsubmit=()=>{const d=Object.fromEntries(new FormData(F));for(const k of['page','pages','rating'])d[k]=+d[k]||0;d.genre=d.genre.trim()||'Unsorted';d.theme=d.theme.trim()||'Unsorted';if(d.status=='Finished'&&!d.year)d.year=String(new Date().getFullYear());save({...b,...d})};
+ if(!isNew)$('#del').onclick=e=>{if(e.target.dataset.sure){$('#dlg').close();save({id:b.id,deleted:true})}else{e.target.dataset.sure=1;e.target.textContent='Tap again to remove'}};
+ if(ai)$('#cls').onclick=async e=>{const t=F.elements;if(!t.title.value)return t.title.focus();const btn=e.target;btn.textContent='Thinking…';
+  try{const r=await ai.json(`Classify the book "${t.title.value}" by "${t.author.value}". Reply only with JSON {"author":"","genre":"","theme":""}. genre: one of ${GENRES.join(', ')}. theme: 1-3 words, reuse one of these if it fits: ${[...new Set(books().map(x=>x.theme))].join(', ')}. Leave fields empty if you do not know the book.`,{modelTier:'quick'});
+  for(const k of['author','genre','theme'])if(r[k]&&!t[k].value)t[k].value=r[k];btn.textContent='Check the suggestions below'}catch(x){btn.textContent='No suggestion. Fill in by hand'}};
+ $('#dlg').showModal();
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t)open(books().find(b=>b.id==t.dataset.id))});
+$('#add').onclick=()=>open();
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){location.hash=t.dataset.tab;tab();scrollTo(0,0)}const p=e.target.closest('[data-pick]');if(p){pick=p.dataset.pick;render()}});
+addEventListener('hashchange',tab);
+$('#goal').onchange=e=>save({id:'goal',goal:Math.max(0,+e.target.value||0),deleted:true});
+$('#tpl').onclick=()=>template().catch(()=>say('The template was not saved.'));
+$('#up').onclick=()=>$('#xfile').click();
+$('#xfile').onchange=async e=>{say('Reading your file…');try{await upload(e.target.files[0])}catch(x){say('Could not read that file. Use the .xlsx template.')}e.target.value=''};
+$('#q').oninput=$('#by').onchange=render;
+$('#exp').onclick=async()=>{const data=JSON.stringify(books(),null,1),filename='atlantils-backup.json';
+ try{if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click()}}catch(e){say('Backup was not saved.')}};
+$('#imp').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{try{for(const b of JSON.parse(await e.target.files[0].text()))if(/^\w+$/.test(b.id)&&b.title)await save(b);say('Backup restored.')}catch(x){say('That file is not an ATLANTILS backup.')}};
+render();tab();
+(async()=>{const c=window.claude;if(!c)return;
+ c.use('downloads').then(x=>dl=x);c.use('sample').then(x=>ai=x);
+ const[d,u]=await Promise.all([c.use('db'),c.use('user')]);const id=u&&await u.id();if(!d||!id)return;
+ db=d;path=`data/users/${id}/lists/books`;
+ db.collection(path).onSnapshot(s=>{s.docs.forEach(x=>saved[x.id]={...x.data()});render()},()=>say('Sync is unavailable right now.'));
+})();
+</script>
+</body>
+</html>
